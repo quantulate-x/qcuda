@@ -237,8 +237,10 @@ impl CudaBackend {
         }
 
         let result = self.stream.clone_dtoh(&device_state)?;
-        Ok(result
-            .chunks_exact(2)
+        let (amplitudes, remainder) = result.as_chunks::<2>();
+        debug_assert!(remainder.is_empty());
+        Ok(amplitudes
+            .iter()
             .map(|pair| Complex64::new(pair[0], pair[1]))
             .collect())
     }
