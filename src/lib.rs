@@ -58,9 +58,18 @@ fn validate_request_contract(
     circuit.validate()?;
     match request.mode {
         ExecutionMode::StateVector => {
-            if let Some((operation, _)) = circuit.operations.iter().enumerate().find(
-                |(_, operation)| matches!(operation, Operation::Measure { .. } | Operation::Reset { .. }),
-            ) {
+            if let Some((operation, _)) =
+                circuit
+                    .operations
+                    .iter()
+                    .enumerate()
+                    .find(|(_, operation)| {
+                        matches!(
+                            operation,
+                            Operation::Measure { .. } | Operation::Reset { .. }
+                        )
+                    })
+            {
                 return Err(SimulationError::UnsupportedOperationForMode {
                     operation,
                     mode: request.mode,
@@ -178,7 +187,11 @@ impl CudaBackend {
                     let gate_id = gate_code(gate.gate);
                     let target0 = gate.targets[0];
                     let target1 = gate.targets.get(1).copied().unwrap_or(0);
-                    let theta = gate.params.first().map(|parameter| parameter.value).unwrap_or(0.0);
+                    let theta = gate
+                        .params
+                        .first()
+                        .map(|parameter| parameter.value)
+                        .unwrap_or(0.0);
                     let control_count = gate.controls.len();
                     let mut builder = self.stream.launch_builder(&self.apply_gate);
                     builder.arg(&mut device_state);
@@ -288,7 +301,9 @@ mod tests {
     #[test]
     fn request_preflight_accepts_unitary_statevector_circuit() {
         let mut circuit = Circuit::new(2);
-        circuit.operations.push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
+        circuit
+            .operations
+            .push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
         circuit.operations.push(Operation::Gate(GateOperation {
             gate: Gate::Rx,
             targets: vec![1],
