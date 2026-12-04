@@ -56,31 +56,30 @@ fn validate_request_contract(
     circuit: &Circuit,
     request: ExecutionRequest,
 ) -> Result<(), SimulationError> {
-    circuit.validate()?;
-    match request.mode {
-        ExecutionMode::StateVector => {
-            if let Some((operation, _)) =
-                circuit
-                    .operations
-                    .iter()
-                    .enumerate()
-                    .find(|(_, operation)| {
-                        matches!(
-                            operation,
-                            Operation::Measure { .. } | Operation::Reset { .. }
-                        )
-                    })
-            {
-                return Err(SimulationError::UnsupportedOperationForMode {
-                    operation,
-                    mode: request.mode,
-                });
+    match CAPABILITIES.validate_circuit(circuit) {
+        Err(SimulationError::BackendMeasurementUnsupported(operation))
+            if matches!(request.mode, ExecutionMode::StateVector) =>
+        {
+            Err(SimulationError::UnsupportedOperationForMode {
+                operation,
+                mode: request.mode,
+            })
+        }
+        Err(SimulationError::BackendResetUnsupported(operation))
+            if matches!(request.mode, ExecutionMode::StateVector) =>
+        {
+            Err(SimulationError::UnsupportedOperationForMode {
+                operation,
+                mode: request.mode,
+            })
+        }
+        Err(error) => Err(error),
+        Ok(()) => match request.mode {
+            ExecutionMode::StateVector => Ok(()),
+            ExecutionMode::Trajectory | ExecutionMode::Shots { .. } => {
+                Err(SimulationError::UnsupportedExecutionMode { mode: request.mode })
             }
-            CAPABILITIES.validate_circuit(circuit)
-        }
-        ExecutionMode::Trajectory | ExecutionMode::Shots { .. } => {
-            Err(SimulationError::UnsupportedExecutionMode { mode: request.mode })
-        }
+        },
     }
 }
 
