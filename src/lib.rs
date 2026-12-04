@@ -55,7 +55,7 @@ fn validate_request_contract(
     circuit: &Circuit,
     request: ExecutionRequest,
 ) -> Result<(), SimulationError> {
-    CAPABILITIES.validate_circuit(circuit)?;
+    circuit.validate()?;
     match request.mode {
         ExecutionMode::StateVector => {
             if let Some((operation, _)) = circuit.operations.iter().enumerate().find(
@@ -66,7 +66,7 @@ fn validate_request_contract(
                     mode: request.mode,
                 });
             }
-            Ok(())
+            CAPABILITIES.validate_circuit(circuit)
         }
         ExecutionMode::Trajectory | ExecutionMode::Shots { .. } => {
             Err(SimulationError::UnsupportedExecutionMode { mode: request.mode })
@@ -317,7 +317,10 @@ mod tests {
                 &measured,
                 ExecutionRequest::new(ExecutionMode::StateVector, 0)
             ),
-            Err(SimulationError::BackendMeasurementUnsupported(0))
+            Err(SimulationError::UnsupportedOperationForMode {
+                operation: 0,
+                mode: ExecutionMode::StateVector
+            })
         ));
 
         let mut reset = Circuit::new(1);
@@ -330,7 +333,10 @@ mod tests {
                 &reset,
                 ExecutionRequest::new(ExecutionMode::StateVector, 0)
             ),
-            Err(SimulationError::BackendResetUnsupported(0))
+            Err(SimulationError::UnsupportedOperationForMode {
+                operation: 0,
+                mode: ExecutionMode::StateVector
+            })
         ));
     }
 
