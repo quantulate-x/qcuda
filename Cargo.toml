@@ -1,0 +1,16 @@
+[package]
+name = "quantulate-x-qcuda"
+version = "0.1.0"
+edition = "2021"
+description = "Optional NVIDIA CUDA execution backends for Quantulate-X"
+
+[features]
+default = []
+cuda = ["dep:cudarc"]
+
+[dependencies]
+quantulate-x-qci = { git = "https://github.com/quantulate-x/qci", rev = "b2e271783bd74fdbdab45001892e1e78ffbc14de", default-features = false }
+quantulate-x-qsim = { git = "https://github.com/quantulate-x/qsim", rev = "251b7bd139fe17531d204d025a7e97f5358f8c30" }
+num-complex = "0.4"
+thiserror = "2"
+cudarc = { version = "0.19.10", optional = true, default-features = false, features = ["cuda-13030", "driver", "nvrtc", "dynamic-loading"] }
