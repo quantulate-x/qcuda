@@ -105,13 +105,25 @@ fn gate_code(gate: Gate) -> u32 {
 #[derive(Debug, Error)]
 pub enum CudaBackendError {
     #[error("CUDA driver error: {0}")]
-    Driver(#[from] cudarc::driver::DriverError),
+    Driver(String),
     #[error("CUDA kernel compilation error: {0}")]
-    Compile(#[from] cudarc::nvrtc::CompileError),
+    Compile(String),
     #[error("state vector for {0} qubits exceeds host indexing limits")]
     StateVectorTooLarge(u32),
     #[error("host state-vector allocation failed: {0}")]
     HostAllocation(String),
+}
+
+impl From<cudarc::driver::DriverError> for CudaBackendError {
+    fn from(error: cudarc::driver::DriverError) -> Self {
+        Self::Driver(format!("{error:?}"))
+    }
+}
+
+impl From<cudarc::nvrtc::CompileError> for CudaBackendError {
+    fn from(error: cudarc::nvrtc::CompileError) -> Self {
+        Self::Compile(format!("{error:?}"))
+    }
 }
 
 /// Dense complex-f64 state-vector backend running gate kernels on an NVIDIA GPU.
