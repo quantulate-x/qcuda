@@ -373,16 +373,34 @@ mod tests {
         use quantulate_x_qsim::run_statevector;
 
         let mut circuit = Circuit::new(3);
-        circuit
-            .operations
-            .push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
-        circuit.operations.push(Operation::Gate(GateOperation {
-            gate: Gate::Rx,
-            targets: vec![1],
-            params: vec![Parameter::angle_radians(0.731)],
-            controls: vec![],
-            op_id: None,
-        }));
+        for gate in [
+            (Gate::I, 0),
+            (Gate::X, 0),
+            (Gate::Y, 1),
+            (Gate::Z, 2),
+            (Gate::H, 0),
+            (Gate::S, 1),
+            (Gate::Sdg, 2),
+            (Gate::T, 0),
+            (Gate::Tdg, 2),
+        ] {
+            circuit
+                .operations
+                .push(Operation::Gate(GateOperation::new(gate.0, vec![gate.1])));
+        }
+        for (gate, qubit, angle) in [
+            (Gate::Rx, 0, 0.731),
+            (Gate::Ry, 1, -1.217),
+            (Gate::Rz, 2, 2.413),
+        ] {
+            circuit.operations.push(Operation::Gate(GateOperation {
+                gate,
+                targets: vec![qubit],
+                params: vec![Parameter::angle_radians(angle)],
+                controls: vec![],
+                op_id: None,
+            }));
+        }
         let mut controlled_x = GateOperation::new(Gate::X, vec![2]);
         controlled_x.controls.push(Control {
             qubit: 0,
