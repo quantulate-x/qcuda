@@ -1,0 +1,56 @@
+# Quantulate-X QCUDA
+
+QCUDA is the optional NVIDIA GPU backend layer for Quantulate-X.
+
+The initial target is a dense complex-f64 state-vector backend implementing QSim's `ExecutionBackend` contract. CUDA support is opt-in:
+
+- Default build: no CUDA dependency, toolkit, or GPU required.
+- `cuda` feature: enables the CUDA Driver and NVRTC implementation using `cudarc`.
+
+## Initial backend
+
+- Stable ID: `nvidia.cuda.statevector`
+- Mode: `ExecutionMode::StateVector`
+- Output: `ExecutionOutput::StateVector`
+- Qubit indexing: qubit 0 is the least-significant state-vector index bit, matching QSim.
+- Gates: I, X, Y, Z, H, S, Sdg, T, Tdg, Rx, Ry, Rz, CZ, SWAP.
+- Controls: positive and negative controls.
+- Measurement, reset, trajectory, and shots are not supported.
+
+Create the backend only when a CUDA device and compatible runtime are available:
+
+```rust
+use quantulate_x_qcuda::CudaBackend;
+use quantulate_x_qsim::{BackendId, BackendRegistry};
+
+let backend = CudaBackend::new(0)?;
+let mut registry = BackendRegistry::new();
+registry.register(
+    BackendId::new("nvidia.cuda.statevector")?,
+    backend,
+)?;
+```
+
+Then pass the caller-owned registry to QPlanner for explicit selection, or dispatch through QSim by backend ID. The initial automatic QPlanner policy does not rank external backends.
+
+## Build
+
+CPU-only:
+
+```sh
+cargo test
+```
+
+CUDA-enabled compile/check:
+
+```sh
+cargo check --features cuda
+```
+
+A CUDA-enabled runtime requires a compatible NVIDIA driver and NVRTC library. The crate uses CUDA 13.3 bindings with dynamic loading; CUDA libraries are not required at link time.
+
+Actual GPU differential tests require an NVIDIA GPU and are kept separate from CPU-only CI.
+
+## Design
+
+See the [QCUDA specification](https://github.com/quantulate-x/docs/blob/main/specifications/qcuda.md).
