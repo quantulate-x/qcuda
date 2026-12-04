@@ -353,6 +353,62 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "requires an NVIDIA GPU and a compatible CUDA/NVRTC runtime"]
+    fn gpu_statevector_matches_qsim_reference_for_gates_and_controls() {
+        use quantulate_x_qci::Control;
+        use quantulate_x_qsim::run_statevector;
+
+        let mut circuit = Circuit::new(3);
+        circuit.operations.push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
+        circuit.operations.push(Operation::Gate(GateOperation {
+            gate: Gate::Rx,
+            targets: vec![1],
+            params: vec![Parameter::angle_radians(0.731)],
+            controls: vec![],
+            op_id: None,
+        }));
+        let mut controlled_x = GateOperation::new(Gate::X, vec![2]);
+        controlled_x.controls.push(Control {
+            qubit: 0,
+            value: true,
+        });
+        controlled_x.controls.push(Control {
+            qubit: 1,
+            value: false,
+        });
+        circuit.operations.push(Operation::Gate(controlled_x));
+        let mut controlled_cz = GateOperation::new(Gate::Cz, vec![0, 2]);
+        controlled_cz.controls.push(Control {
+            qubit: 1,
+            value: true,
+        });
+        circuit.operations.push(Operation::Gate(controlled_cz));
+        let mut controlled_swap = GateOperation::new(Gate::Swap, vec![0, 1]);
+        controlled_swap.controls.push(Control {
+            qubit: 2,
+            value: false,
+        });
+        circuit.operations.push(Operation::Gate(controlled_swap));
+        circuit.operations.push(Operation::Gate(GateOperation::new(Gate::Tdg, vec![2])));
+
+        let backend = CudaBackend::new(0).unwrap();
+        let request = ExecutionRequest::new(ExecutionMode::StateVector, 0);
+        let actual = match backend.execute(&circuit, request).unwrap() {
+            ExecutionOutput::StateVector(state) => state,
+            other => panic!("unexpected CUDA output: {other:?}"),
+        };
+        let expected = run_statevector(&circuit).unwrap();
+
+        assert_eq!(actual.len(), expected.len());
+        for (index, (actual, expected)) in actual.iter().zip(&expected).enumerate() {
+            assert!(
+                (*actual - *expected).norm() < 1.0e-9,
+                "amplitude {index}: {actual:?} != {expected:?}"
+            );
+        }
+    }
+
+    #[test]
     fn request_preflight_rejects_trajectory_and_shots() {
         let circuit = Circuit::new(1);
         assert!(matches!(
