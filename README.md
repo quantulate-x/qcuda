@@ -1,6 +1,6 @@
 # Quantulate-X QCUDA
 
-QCUDA is the optional NVIDIA GPU backend layer for Quantulate-X.
+QCUDA is the optional NVIDIA GPU backend layer for Quantulate-X. The initial dense state-vector backend is implemented; real-device differential validation and performance measurements are still pending.
 
 The initial target is a dense complex-f64 state-vector backend implementing QSim's `ExecutionBackend` contract. CUDA support is opt-in:
 
