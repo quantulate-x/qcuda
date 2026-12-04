@@ -1,3 +1,4 @@
+use cudarc::driver::PushKernelArg;
 use num_complex::Complex64;
 use quantulate_x_qci::{Circuit, Gate, Operation};
 use quantulate_x_qsim::{
