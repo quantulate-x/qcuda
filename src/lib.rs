@@ -344,10 +344,7 @@ mod tests {
             op_id: None,
         });
         assert!(matches!(
-            validate_request_contract(
-                &reset,
-                ExecutionRequest::new(ExecutionMode::StateVector, 0)
-            ),
+            validate_request_contract(&reset, ExecutionRequest::new(ExecutionMode::StateVector, 0)),
             Err(SimulationError::UnsupportedOperationForMode {
                 operation: 0,
                 mode: ExecutionMode::StateVector
