@@ -17,7 +17,7 @@ The initial target is a dense complex-f64 state-vector backend implementing QSim
 - Controls: positive and negative controls.
 - Measurement, reset, trajectory, and shots are not supported.
 
-Create the backend only when a CUDA device and compatible runtime are available:
+Enable the `cuda` feature and create the backend only when a CUDA device and compatible runtime are available:
 
 ```rust
 use quantulate_x_qcuda::CudaBackend;
@@ -33,23 +33,28 @@ registry.register(
 
 Then pass the caller-owned registry to QPlanner for explicit selection, or dispatch through QSim by backend ID. The initial automatic QPlanner policy does not rank external backends.
 
-## Build
+## Build and test
 
-CPU-only:
+Default CPU-only build (no CUDA dependency or backend exports):
 
 ```sh
 cargo test
 ```
 
-CUDA-enabled compile/check:
+Compile the CUDA backend and run its host-side tests (no GPU required for these tests):
 
 ```sh
+cargo test --features cuda
 cargo check --features cuda
 ```
 
-A CUDA-enabled runtime requires a compatible NVIDIA driver and NVRTC library. The crate uses CUDA 13.3 bindings with dynamic loading; CUDA libraries are not required at link time.
+Run the ignored differential test on a CUDA-equipped machine:
 
-Actual GPU differential tests require an NVIDIA GPU and are kept separate from CPU-only CI.
+```sh
+cargo test --features cuda -- --ignored
+```
+
+A CUDA-enabled runtime requires a compatible NVIDIA driver and NVRTC library. The crate uses CUDA 13.3 bindings with dynamic loading; CUDA libraries are not required at link time.
 
 ## Design
 
