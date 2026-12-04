@@ -371,7 +371,9 @@ mod tests {
         use quantulate_x_qsim::run_statevector;
 
         let mut circuit = Circuit::new(3);
-        circuit.operations.push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
+        circuit
+            .operations
+            .push(Operation::Gate(GateOperation::new(Gate::H, vec![0])));
         circuit.operations.push(Operation::Gate(GateOperation {
             gate: Gate::Rx,
             targets: vec![1],
@@ -401,7 +403,9 @@ mod tests {
             value: false,
         });
         circuit.operations.push(Operation::Gate(controlled_swap));
-        circuit.operations.push(Operation::Gate(GateOperation::new(Gate::Tdg, vec![2])));
+        circuit
+            .operations
+            .push(Operation::Gate(GateOperation::new(Gate::Tdg, vec![2])));
 
         let backend = CudaBackend::new(0).unwrap();
         let request = ExecutionRequest::new(ExecutionMode::StateVector, 0);
